@@ -57,3 +57,20 @@ alias gnc="git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset 
 # Prevent git checkout from auto-completing branches on origin because it's almost never what I'm intending
 export GIT_COMPLETION_CHECKOUT_NO_GUESS=1
 ```
+
+## Hooks
+
+### pre-commit
+
+Prevent `REVIEW:` comments from getting committed:
+```
+hooks="$(git rev-parse --git-common-dir)/hooks"
+cat > "$hooks/pre-commit" <<'EOF'
+#!/bin/sh
+if git diff --cached -U0 | grep -q '^+.*REVIEW:'; then
+  echo "Staged changes contain REVIEW: comments. Run /rv first (or commit with --no-verify)." >&2
+  exit 1
+fi
+EOF
+chmod +x "$hooks/pre-commit"
+```
